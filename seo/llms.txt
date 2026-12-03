@@ -22,7 +22,6 @@ Le portfolio en 3D s'affiche dans un navigateur avec WebGL. Tout son contenu exi
 
 Disponible pour des projets en freelance, ouvert à un poste en équipe.
 
-
 - E-mail : crevoisier.ju@gmail.com
 - GitHub : https://github.com/jules-crevoisier
 - Entreprise : https://www.vosoft.fr/
