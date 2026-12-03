@@ -521,6 +521,26 @@ const EMBLEM = [
     g.fillStyle = '#120a1a'; for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; g.beginPath(); g.arc(320 + Math.cos(a) * 98, 290 + Math.sin(a) * 98, k % 3 ? 5 : 9, 0, 7); g.fill(); }
     g.lineCap = 'round'; g.strokeStyle = '#120a1a'; g.lineWidth = 14; g.beginPath(); g.moveTo(320, 290); g.lineTo(320, 215); g.moveTo(320, 290); g.lineTo(372, 318); g.stroke();
     g.strokeStyle = c; g.lineWidth = 6; g.beginPath(); g.moveTo(320, 290); g.lineTo(372, 318); g.stroke(); g.fillStyle = c; g.beginPath(); g.arc(320, 290, 12, 0, 7); g.fill();
+  },  (g, c) => { // 11 phare (widget d'accessibilité)
+    // faisceaux de lumière, derrière la tour
+    g.save(); g.globalCompositeOperation = 'lighter'; g.shadowColor = c; g.shadowBlur = 30;
+    for (const dir of [-1, 1]) { const gr = g.createLinearGradient(320, 200, 320 + dir * 300, 200); gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.globalAlpha = .55;
+      g.beginPath(); g.moveTo(320, 196); g.lineTo(320 + dir * 320, 120); g.lineTo(320 + dir * 320, 280); g.closePath(); g.fill(); }
+    g.restore(); g.globalAlpha = 1;
+    // rocher
+    paintFill(g, () => { g.beginPath(); g.moveTo(170, 450); g.quadraticCurveTo(190, 400, 250, 398); g.lineTo(400, 396); g.quadraticCurveTo(460, 402, 480, 450); g.closePath(); }, '#3a2550', '#5a3a8a', '#0b0614', c);
+    // tour à bandes
+    const tower = () => { g.beginPath(); g.moveTo(268, 410); g.lineTo(290, 232); g.lineTo(350, 232); g.lineTo(372, 410); g.closePath(); };
+    paintFill(g, tower, '#f0e2c4', '#fff8e6', '#a98a5a', c);
+    g.save(); tower(); g.clip(); for (const y of [262, 336]) { g.fillStyle = '#c23a4a'; g.fillRect(250, y, 140, 34); g.fillStyle = '#ff7a7a'; g.globalAlpha = .35; g.fillRect(250, y, 140, 8); g.globalAlpha = 1; } g.restore();
+    g.save(); tower(); g.strokeStyle = '#120a1a'; g.lineWidth = 10; g.lineJoin = 'round'; g.stroke(); g.restore();
+    paintFill(g, () => { g.beginPath(); g.roundRect(306, 368, 28, 42, [14, 14, 0, 0]); }, '#2a1a44', '#5a3a8a', '#0b0614', c);
+    // galerie, lanterne et dôme
+    paintFill(g, () => { g.beginPath(); g.rect(276, 220, 88, 18); }, '#d9a441', '#ffe6a8', '#7a4a1e', c);
+    g.fillStyle = '#120a1a'; g.fillRect(292, 170, 56, 52);
+    g.fillStyle = c; g.shadowColor = c; g.shadowBlur = 28; g.fillRect(300, 178, 40, 38); g.fillStyle = '#fff8e6'; g.fillRect(312, 186, 16, 22); g.shadowBlur = 0;
+    paintFill(g, () => { g.beginPath(); g.moveTo(284, 172); g.quadraticCurveTo(320, 118, 356, 172); g.closePath(); }, '#d9a441', '#ffe6a8', '#7a4a1e', c);
+    g.fillStyle = '#120a1a'; g.beginPath(); g.arc(320, 130, 7, 0, 7); g.fill();
   },
 ];
 function goldGrad(g, y0, y1) { const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, '#fff0c4'); gr.addColorStop(.45, '#e2ad4c'); gr.addColorStop(1, '#9a6327'); return gr; }
