@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jules Crevoisier, développeur web à Troyes (Node.js, Docker)</title>
-<meta name="description" content="Jules Crevoisier, développeur web à Troyes. J'écris des API en Node.js et TypeScript, avec PostgreSQL et Docker. Projets : Colombe, Patch Notes, PixelForge, Reservy.">
+<meta name="description" content="Jules Crevoisier, développeur web à Troyes. J'écris des API en Node.js et TypeScript, avec PostgreSQL et Docker. Projets : Colombe, Patch Notes, PixelForge, Reservy, Phare.">
 <meta name="author" content="Jules Crevoisier">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#0d0916">
@@ -228,7 +228,7 @@ body.dragging{cursor:grabbing}
 
 <section class="sec s2" data-stop="2" aria-labelledby="h-real">
 <h2 class="disp" id="h-real" data-lines="Mes|projets"></h2>
-<p class="body" data-words>Quatre projets en ligne et un concept. Chacun est parti d'un besoin précis, comme remplacer un vieux webmail ou ne plus faire un emploi du temps à la main. Cliquez sur une carte pour voir ce qu'il fait et comment il est construit.</p>
+<p class="body" data-words>Cinq projets en ligne et un concept. Chacun est parti d'un besoin précis, comme remplacer un vieux webmail ou ne plus faire un emploi du temps à la main. Cliquez sur une carte pour voir ce qu'il fait et comment il est construit.</p>
 <ul class="sr" id="seo-projects"></ul>
 </section>
 
@@ -391,6 +391,23 @@ window.__PROJECTS = [
 ],
 "link": "https://rdv-one.vercel.app",
 "code": "https://github.com/jules-crevoisier/rdv"
+},
+{
+"short": "Phare",
+"title": "Phare",
+"cat": "Accessibilité",
+"year": "2026",
+"emblem": 11,
+"desc": "Un menu d'accessibilité qu'on ajoute à un site en une ligne : taille du texte, contrastes, police pour la dyslexie, lecture vocale, traduction de la page. Je l'ai réécrit à partir de Sienna pour qu'il tienne dans des applications Symfony ou Angular : il pèse 25 Ko au lieu de 200, n'envoie rien à personne par défaut, et 33 tests vérifient à chaque modification qu'il respecte lui-même le WCAG 2.2 AA.",
+"tech": [
+"TypeScript",
+"esbuild",
+"ARIA",
+"axe-core",
+"Playwright"
+],
+"link": "https://phare.srko.fr/",
+"code": "https://github.com/jules-crevoisier/phare"
 },
 {
 "short": "Cal IUT",
