@@ -25,8 +25,10 @@ jobs:
       - run: npm run build
       - name: Vérifier les fichiers SEO et l'absence de CDN
         run: |
-          test -f dist/robots.txt && test -f dist/sitemap.xml && test -f dist/og.jpg
+          test -f dist/robots.txt && test -f dist/sitemap.xml && test -f dist/og.jpg && test -f dist/llms.txt
           grep -q 'rel="canonical"' dist/index.html
+          grep -q 'rel="canonical"' dist/a-propos/index.html
+          ! grep -rqE '%(VITE_SITE_URL|BUILD_DATE|SITE)%' dist --include='*.html' --include='*.txt'
           ! grep -rqE 'cdn\.jsdelivr|fonts\.googleapis|fonts\.gstatic' dist
       - uses: actions/upload-artifact@v4
         with:
@@ -55,4 +57,6 @@ jobs:
           sleep 2
           curl -fsS http://localhost:8080/health
           curl -fsS http://localhost:8080/ | grep -q 'Jules Crevoisier'
+          curl -fsS http://localhost:8080/a-propos/ | grep -q 'développeur web à Troyes'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: portfolio.jules-crevoisier.fr' http://localhost:8080/)" = 301
           docker images portfolio-3d:ci --format 'Taille de l image : {{.Size}}'

@@ -1,0 +1,25 @@
+# Jules Crevoisier
+
+> Jules Crevoisier est développeur web à Troyes (Aube, France). Il travaille en micro-entreprise sous le nom vosoft. Il fait surtout du back-end : API en Node.js et TypeScript, bases PostgreSQL, déploiement avec Docker et Dokploy sur ses propres serveurs. Ce site est son portfolio en 3D (three.js).
+
+Le portfolio en 3D s'affiche dans un navigateur avec WebGL. Tout son contenu existe aussi en texte simple sur la page « version texte ».
+
+## Pages
+
+- [Version texte du portfolio](%SITE%/a-propos/): parcours, projets, outils et contact, en HTML simple
+- [Portfolio en 3D](%SITE%/): la même chose sous forme de visite en 3D
+
+## Projets
+
+- [Colombe](https://colombe.srko.fr/): webmail libre (AGPL-3.0) pour les établissements qui hébergent leur propre messagerie, remplace Roundcube et RainLoop. TypeScript, Vue, Nuxt, IMAP, Dovecot. Code : https://github.com/jules-crevoisier/colombe
+- [Patch Notes](https://patch-notes.fr/): média sur le jeu vidéo et l'e-sport alimenté automatiquement quatre fois par jour par un script Node.js (Google Actualités et flux RSS), avec PostgreSQL et Docker. Code : https://github.com/jules-crevoisier/patch-notes
+- [PixelForge](https://github.com/jules-crevoisier/sprite): éditeur de sprites et d'animations en pixel art dans le navigateur, exports pour Unity et Godot. TypeScript, Vite, Canvas.
+- [Reservy](https://rdv-one.vercel.app): application de prise de rendez-vous avec équipes, disponibilités et invitations calendrier par e-mail. Next.js, Prisma, PostgreSQL, NextAuth. Code : https://github.com/jules-crevoisier/rdv
+- [Phare](https://phare.srko.fr/): widget d'accessibilité libre (MIT) à ajouter en une ligne sur un site, conforme WCAG 2.2 AA, 25 Ko. Code : https://github.com/jules-crevoisier/phare
+- Générateur d'emplois du temps : concept de planning pour un département d'IUT, résolu par le solveur CP-SAT (Python).
+
+## Contact
+
+- E-mail : crevoisier.ju@gmail.com
+- GitHub : https://github.com/jules-crevoisier
+- Entreprise : https://www.vosoft.fr/
