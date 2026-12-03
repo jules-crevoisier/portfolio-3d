@@ -19,7 +19,7 @@ Puis ouvrir l'adresse affichée (http://localhost:5173).
 npm run build
 ```
 
-Le dossier `dist/` contient le site minifié, avec pour chaque fichier texte une version `.br` et `.gz` pré-compressée, plus `robots.txt` et `sitemap.xml`.
+Le dossier `dist/` contient le site minifié, avec pour chaque fichier texte une version `.br` et `.gz` pré-compressée, plus `robots.txt`, `sitemap.xml` et `llms.txt`.
 
 L'URL canonique (balise canonical, Open Graph, sitemap) vient de `VITE_SITE_URL` dans `.env`. Pour la changer au build : `VITE_SITE_URL=https://exemple.fr npm run build`, ou `docker build --build-arg VITE_SITE_URL=https://exemple.fr .`.
 
@@ -45,11 +45,13 @@ docker build -t portfolio-3d .
 docker run -p 8080:8080 portfolio-3d
 ```
 
-Build multi-étapes : Node Alpine compile le site, puis l'image finale est [static-web-server](https://static-web-server.net) sur `scratch` (environ 15 Mo), lancée sans droits root sur le port 8080. Elle sert les fichiers pré-compressés, met en cache un an les fichiers versionnés de `assets/` et revalide toujours `index.html`. Configuration : `sws.toml`. Point de santé : `/health`.
+Build multi-étapes : Node Alpine compile le site, puis l'image finale est [static-web-server](https://static-web-server.net) sur `scratch` (environ 15 Mo), lancée sans droits root sur le port 8080. Elle sert les fichiers pré-compressés, met en cache un an les fichiers versionnés de `assets/` et revalide toujours `index.html`. Configuration : `sws.toml`. Les adresses `portfolio.jules-crevoisier.fr` et `www.jules-crevoisier.fr` renvoient en 301 vers `jules-crevoisier.fr`. Point de santé : `/health`.
 
 ## Fichiers
 
 - `index.html`, `main.js` : le site.
+- `a-propos/index.html` : version texte du portfolio (HTML simple, lisible sans WebGL ni JavaScript, pour les moteurs de recherche et les assistants IA).
+- `seo/llms.txt` : résumé du site pour les assistants IA, copié dans `dist/` au build.
 - `src/base.js`, `src/tail.js` : les deux morceaux qui servent à générer `main.js` (non utilisés par le build).
 - `fonts/` : polices auto-hébergées.
 - `public/` : fichiers copiés tels quels (image Open Graph).

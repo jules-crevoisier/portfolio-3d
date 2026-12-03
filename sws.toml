@@ -17,6 +17,19 @@ health = true
 
 [advanced]
 
+# Un seul domaine pour les moteurs de recherche : les autres adresses renvoient vers jules-crevoisier.fr (301).
+[[advanced.redirects]]
+host = "portfolio.jules-crevoisier.fr"
+source = "{/**,/**/}"
+destination = "https://jules-crevoisier.fr$1"
+kind = 301
+
+[[advanced.redirects]]
+host = "www.jules-crevoisier.fr"
+source = "{/**,/**/}"
+destination = "https://jules-crevoisier.fr$1"
+kind = 301
+
 # Fichiers versionnés par Vite (hash dans le nom) : cache d'un an.
 [[advanced.headers]]
 source = "/assets/**"
@@ -25,7 +38,7 @@ Cache-Control = "public, max-age=31536000, immutable"
 
 # Page et fichiers SEO : toujours revalidés pour voir les mises à jour tout de suite.
 [[advanced.headers]]
-source = "/{,index.html,robots.txt,sitemap.xml}"
+source = "{/,/index.html,/robots.txt,/sitemap.xml,/llms.txt,/a-propos/**}"
 [advanced.headers.headers]
 Cache-Control = "public, max-age=0, must-revalidate"
 
