@@ -132,17 +132,23 @@ const portalMat = new THREE.ShaderMaterial({ fog: false,
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
   float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<6;i++){v+=a*n(p);p*=2.03;a*=.5;}return v;}
   void main(){ vec2 p=(vUv-.5)*vec2(1.,2.2); float r=length(p); float a=atan(p.y,p.x);
-    float sw = a + 3.5/(r+.15) - t*.8;
-    float f = fbm(vec2(cos(sw),sin(sw))*r*3. + vec2(r*4.-t*.5));
+    // l'angle n'entre dans le bruit que par cos/sin : atan saute de pi à -pi à gauche du centre, ce qui faisait une couture
+    float sw = a + 3.5/(r+.15) - t*.8; vec2 cs=vec2(cos(sw),sin(sw)); vec2 ca=vec2(cos(a),sin(a));
+    float f = fbm(cs*r*3. + vec2(r*4.-t*.5));
     float bands = smoothstep(.45,.75,f);
-    vec3 col = mix(cA,cB,smoothstep(.2,.8,fbm(vec2(sw*1.3,r*5.))));
+    vec3 col = mix(cA,cB,smoothstep(.2,.8,fbm(cs*2.4+vec2(r*5.,0.))));
     col = mix(col, cC, bands*.7);
     col += cC*pow(max(0.,1.-r*1.8),4.)*1.2;
-    float edge = smoothstep(.0,.08,min(min(vUv.x,1.-vUv.x),min(vUv.y,1.-vUv.y)));
+    // forme de l'ouverture : un rectangle aux coins très arrondis (0 au centre, 1 sur le cadre),
+    // pour que le portail remplisse toute la porte une fois ouvert, sans arche ni coins sombres en haut
+    vec2 q=abs(vUv-.5)*2.; float rs=pow(pow(q.x,4.)+pow(q.y,4.),.25);
+    // lumière qui déborde sur le pourtour, comme une peinture qui éclaire le cadre
+    col += mix(cA,cC,.5)*smoothstep(.75,1.,rs)*.15;
+    float edge = smoothstep(.0,.015,min(min(vUv.x,1.-vUv.x),min(vUv.y,1.-vUv.y)));
     // apparition : le portail s'ouvre depuis le centre, bord déchiqueté et lumineux
-    float en = (fbm(vec2(a*2.5, t*.9))-.5)*.35*spawn; float R = spawn*1.45 + en;
-    float m = 1.-smoothstep(R-.06, R, r);
-    float rim = (1.-smoothstep(0.,.09,abs(r-R))) * (1.-smoothstep(.8,1.,spawn)) * step(.001,spawn);
+    float en = (fbm(ca*1.6+vec2(t*.9,0.))-.5)*.3*spawn; float R = spawn*1.35 + en;
+    float m = 1.-smoothstep(R-.05, R, rs);
+    float rim = (1.-smoothstep(0.,.08,abs(rs-R))) * (1.-smoothstep(.8,1.,spawn)) * step(.001,spawn);
     col += mix(cC,vec3(1.),.5)*rim*3.;
     gl_FragColor=vec4(col*1.25, edge*max(m,rim)); }`
 });
@@ -260,6 +266,8 @@ function buildRoom({ doorOpen = 0 } = {}) {
   const portal = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 2.1), portalMat.clone()); portal.material.uniforms.spawn.value = 0; portal.position.set(2.45, 1.04, WZ - 0.06); scene.add(portal);
   const voidBox = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.6, 7), new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide, fog: false })); voidBox.position.set(2.45, 1.1, WZ - 3.55); scene.add(voidBox);
   const pl = new THREE.PointLight(new THREE.Color(PAL.portal[0]), 1.2, 7, 1.6); pl.position.set(2.45, 1.2, WZ + 0.6); scene.add(pl);
+  // lumière du portail sous le linteau : le dessous du cadre n'est plus une bande sombre au-dessus du vortex
+  const pl2 = new THREE.PointLight(new THREE.Color(PAL.portal[2]), 0, 0.7, 1.6); pl2.position.set(2.45, 1.92, WZ + 0.02); scene.add(pl2);
   // light leak under closed door
   if (false) { const leak = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.03), glow(PAL.portal[0], 4)); leak.position.set(2.45, 0.015, WZ + 0.1); leak.rotation.x = -Math.PI / 2; scene.add(leak); }
   // desk
@@ -321,7 +329,7 @@ function buildRoom({ doorOpen = 0 } = {}) {
   scene.add(new THREE.HemisphereLight(PAL.hemiSky, PAL.hemiGround, DIR === 2 ? 0.45 : 0.18));
   const fill = new THREE.DirectionalLight(PAL.keyB, DIR === 2 ? 0.4 : 0.8); fill.position.set(4, 3, 4); scene.add(fill);
   dust(DIR === 2 ? 500 : 250, new THREE.Vector3(2.5, 1.4, 2.5), new THREE.Vector3(-0.3, 1.5, -0.5), DIR === 2 ? 0xffe0a0 : 0xd8c8ff, 0.035);
-  return { portal, doorPivot, pl, ceiling, eggs: EGG, WZ };
+  return { portal, doorPivot, pl, pl2, ceiling, eggs: EGG, WZ };
 }
 
 // ---------- GALLERY DIMENSION ----------
@@ -583,7 +591,7 @@ function makeSparks(scene, N, col3) {
   for (let i = 0; i < N; i++) { seeds.push({ a: rr(0, 7), sp: rr(.4, 1.6), ph: rnd(), y: rr(-1, 1) }); const c = new THREE.Color(col3[i % 3]).multiplyScalar(2.5); cols.set([c.r, c.g, c.b], i * 3); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
   const tex = canvasTex(64, 64, (c) => { const r = c.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.3, 'rgba(255,255,255,.6)'); r.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = r; c.fillRect(0, 0, 64, 64); });
-  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.075, map: tex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false }));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.055, map: tex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false }));
   pts.frustumCulled = false; pts.userData.fixed = true; pts.visible = false; scene.add(pts); return { pts, pos, seeds };
 }
 // étincelles : elles jaillissent puis restent éparpillées autour de la porte (elles ne se regroupent plus)
@@ -818,7 +826,7 @@ function galleryDuck(t, z, time) {
 function roomPortal(spawn, time) {
   const R = SC.room, m = R.portal.material; m.uniforms.spawn.value = spawn > 0 ? easeOutBack(spawn) : 0; m.uniforms.t.value = time;
   R.tunnel.material.uniforms.t.value = time; R.tunnel.material.uniforms.op.value = sstep(0.5, 1, spawn);
-  R.pl.intensity = 1.2 + spawn * 6;
+  R.pl.intensity = 1.2 + spawn * 6; R.pl2.intensity = spawn * 0.6;
   updSparks(R.sparks, _c1.set(2.45, 1.04, -3.15), 1.5, 2.6, 2.4, spawn, time);
 }
 const _c1 = new THREE.Vector3();
@@ -915,6 +923,11 @@ function drawMask(key, s, open) {
   for (const P of polys) { if (polyArea(P) < 4) continue; roundPoly(mg, P, rad); mg.fill(); }
   mg.globalCompositeOperation = 'source-over'; mg.strokeStyle = INK; mg.lineWidth = 5 * MDPR;
   for (const P of polys) { if (polyArea(P) < 4) continue; roundPoly(mg, P, rad); mg.stroke(); }
+  // une fois la transition finie, les éclats se referment en une seule vitre : plus de traits noirs qui coupent l'image
+  const k = sstep(0.82, 1, open); if (k <= 0) return;
+  mg.globalCompositeOperation = 'destination-out'; mg.globalAlpha = k;
+  roundPoly(mg, [[inset, inset], [w - inset, inset], [w - inset, h - inset], [inset, h - inset]], rad); mg.fill();
+  mg.globalAlpha = 1; mg.globalCompositeOperation = 'source-over';
 }
 const WIN = 0.035;
 function maskState(p) { let open = 1; BOUNDS.forEach(b => { const d = p - b; if (Math.abs(d) < WIN) open = Math.min(open, Math.abs(d) / WIN); }); return open; }
